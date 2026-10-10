@@ -12,7 +12,12 @@
   - [x] Initialize `Chromapick.Extension` (Manifest V3, TypeScript, bundler)
   - [x] Build and verify minimal popup running Blazor in Chrome (`dist-extension/`)
 
-- [ ] **Phase 3: Browser integration and native eyedropper**
+- [x] **Phase 3: Browser integration and native eyedropper**
+  - [x] Implement `IColorPickerProvider`, `IClipboardService`, and `ColorPickResult` domain models
+  - [x] Implement `BrowserColorPickerProvider` and `BrowserClipboardService` with JSInterop
+  - [x] Native EyeDropper API integration in `bridge.ts` with signal abort, deduplication, and Esc key handling
+  - [x] UI integration in `Home.razor` with live hex copy and status messages
+  - [x] Unit tests for picker models and pipeline verification in `dist-extension/`
 - [ ] **Phase 4: C# color engine**
 - [ ] **Phase 5: Converter interface and color history**
 - [ ] **Phase 6: Palette generation**

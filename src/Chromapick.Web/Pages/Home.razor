@@ -1,11 +1,16 @@
 ﻿@page "/"
-@inject IJSRuntime JS
+@using Chromapick.Core.Interfaces
+@inject IColorPickerProvider ColorPicker
+@inject IClipboardService Clipboard
 
 <div class="card">
-    <div class="card-title">Eyedropper</div>
-    <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
-        @(isPicking ? "Picking..." : "🎯 Pick Color")
-    </button>
+    <div class="card-title">Native Eyedropper</div>
+    <div class="action-row">
+        <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
+            @(isPicking ? "Sampling Color..." : "🎯 Pick Color")
+        </button>
+    </div>
+    <div class="tip-text">Press <strong>Esc</strong> to cancel sampling at any time.</div>
 </div>
 
 <div class="card">
@@ -13,8 +18,13 @@
     <div class="color-swatch-box">
         <div class="swatch" style="background-color: @selectedColor;"></div>
         <div class="color-details">
-            <span class="color-code"><strong>HEX:</strong> @selectedColor</span>
-            <span class="status-badge">
+            <div class="hex-row">
+                <span class="color-code">@selectedColor</span>
+                <button class="btn-icon" @onclick="CopyHexAsync" title="Copy HEX" aria-label="Copy HEX">
+                    @(copied ? "✓ Copied" : "Copy")
+                </button>
+            </div>
+            <span class="status-badge @(isError ? "status-error" : "")">
                 <span class="status-dot"></span>
                 @statusMessage
             </span>
@@ -24,33 +34,62 @@
 
 @code {
     private string selectedColor = "#3B82F6";
-    private string statusMessage = "Blazor WebAssembly Ready";
+    private string statusMessage = "Ready to pick color";
     private bool isPicking = false;
+    private bool isError = false;
+    private bool copied = false;
 
     private async Task PickColorAsync()
     {
         isPicking = true;
-        statusMessage = "Opening Eyedropper...";
+        isError = false;
+        copied = false;
+        statusMessage = "Click anywhere on the screen to sample a pixel...";
+
         try
         {
-            var result = await JS.InvokeAsync<string?>("chromapickBridge.openEyeDropper");
-            if (!string.IsNullOrWhiteSpace(result))
+            var result = await ColorPicker.PickColorAsync();
+            if (result.Success && !string.IsNullOrWhiteSpace(result.Hex))
             {
-                selectedColor = result;
-                statusMessage = "Color picked successfully";
+                selectedColor = result.Hex;
+                statusMessage = "Color sampled successfully";
+            }
+            else if (result.Canceled)
+            {
+                statusMessage = "Sampling canceled by user";
             }
             else
             {
-                statusMessage = "Picker canceled";
+                isError = true;
+                statusMessage = result.ErrorMessage ?? "Color pick failed";
             }
         }
         catch (Exception ex)
         {
-            statusMessage = $"Notice: {ex.Message}";
+            isError = true;
+            statusMessage = ex.Message;
         }
         finally
         {
             isPicking = false;
+        }
+    }
+
+    private async Task CopyHexAsync()
+    {
+        var success = await Clipboard.CopyTextAsync(selectedColor);
+        if (success)
+        {
+            copied = true;
+            statusMessage = "Copied HEX to clipboard";
+            StateHasChanged();
+            await Task.Delay(1500);
+            copied = false;
+        }
+        else
+        {
+            isError = true;
+            statusMessage = "Failed to copy to clipboard";
         }
     }
 }

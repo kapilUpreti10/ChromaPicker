@@ -1,4 +1,11 @@
-// Bridge between Blazor WebAssembly and Chrome Extension APIs
+// Chromapick Extension Bridge (Interop between Blazor WASM and Chrome APIs)
+
+export interface BridgePickResponse {
+  success: boolean;
+  hex?: string;
+  canceled: boolean;
+  errorMessage?: string;
+}
 
 declare global {
   interface Window {
@@ -8,66 +15,147 @@ declare global {
       };
     };
     chromapickBridge: {
-      openEyeDropper: () => Promise<string | null>;
+      isEyeDropperSupported: () => Promise<boolean>;
+      openEyeDropper: () => Promise<BridgePickResponse>;
       copyToClipboard: (text: string) => Promise<boolean>;
       getStorageItem: (key: string) => Promise<any>;
       setStorageItem: (key: string, value: any) => Promise<boolean>;
+      getActiveTabUrl: () => Promise<string | null>;
     };
   }
 }
 
+let activeAbortController: AbortController | null = null;
+
 export function initBridge(): void {
   window.chromapickBridge = {
-    async openEyeDropper(): Promise<string | null> {
+    async isEyeDropperSupported(): Promise<boolean> {
+      return typeof window.EyeDropper === 'function';
+    },
+
+    async openEyeDropper(): Promise<BridgePickResponse> {
       if (!window.EyeDropper) {
-        console.warn('[Chromapick] EyeDropper API is not supported in this browser context.');
-        throw new Error('EyeDropper API not supported');
+        return {
+          success: false,
+          canceled: false,
+          errorMessage: 'Native EyeDropper API is not supported in this browser version.'
+        };
       }
+
+      // If an existing picker session is in flight, abort it first to prevent duplicates
+      if (activeAbortController) {
+        activeAbortController.abort();
+        activeAbortController = null;
+      }
+
+      activeAbortController = new AbortController();
 
       try {
         const eyeDropper = new window.EyeDropper();
-        const result = await eyeDropper.open();
-        return result.sRGBHex;
+        const result = await eyeDropper.open({ signal: activeAbortController.signal });
+        return {
+          success: true,
+          hex: result.sRGBHex.toUpperCase(),
+          canceled: false
+        };
       } catch (error: any) {
-        // User aborted the eyedropper with Escape key or click outside
-        if (error.name === 'AbortError' || error.message?.includes('abort') || error.message?.includes('canceled')) {
-          return null;
+        const isAbort =
+          error?.name === 'AbortError' ||
+          error?.message?.toLowerCase().includes('abort') ||
+          error?.message?.toLowerCase().includes('cancel') ||
+          error?.message?.toLowerCase().includes('closed');
+
+        if (isAbort) {
+          return {
+            success: false,
+            canceled: true
+          };
         }
-        console.error('[Chromapick] EyeDropper error:', error);
-        throw error;
+
+        return {
+          success: false,
+          canceled: false,
+          errorMessage: error?.message || 'Failed to sample color from screen.'
+        };
+      } finally {
+        activeAbortController = null;
       }
     },
 
     async copyToClipboard(text: string): Promise<boolean> {
+      if (!text) return false;
       try {
-        await navigator.clipboard.writeText(text);
-        return true;
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        // Fallback for restricted clipboard context
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const success = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return success;
       } catch (err) {
-        console.error('[Chromapick] Clipboard copy failed:', err);
+        console.error('[Chromapick] Clipboard copy error:', err);
         return false;
       }
     },
 
     async getStorageItem(key: string): Promise<any> {
-      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-        const data = await chrome.storage.local.get(key);
-        return data[key] ?? null;
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+          const result = await chrome.storage.local.get(key);
+          return result[key] ?? null;
+        }
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : null;
+      } catch (err) {
+        console.error(`[Chromapick] Storage read failed for key ${key}:`, err);
+        return null;
       }
-      return localStorage.getItem(key);
     },
 
     async setStorageItem(key: string, value: any): Promise<boolean> {
-      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-        await chrome.storage.local.set({ [key]: value });
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+          await chrome.storage.local.set({ [key]: value });
+          return true;
+        }
+        localStorage.setItem(key, JSON.stringify(value));
         return true;
+      } catch (err) {
+        console.error(`[Chromapick] Storage write failed for key ${key}:`, err);
+        return false;
       }
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
+    },
+
+    async getActiveTabUrl(): Promise<string | null> {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.tabs?.query) {
+          const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+          return tabs[0]?.url ?? null;
+        }
+        return window.location.href;
+      } catch {
+        return null;
+      }
     }
   };
+
+  // Keyboard shortcut support in popup context (e.g. Escape to abort)
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && activeAbortController) {
+      activeAbortController.abort();
+      activeAbortController = null;
+    }
+  });
 
   console.log('[Chromapick] chromapickBridge initialized.');
 }
 
-// Auto-run initialization in extension popup
 initBridge();
