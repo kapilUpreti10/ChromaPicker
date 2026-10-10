@@ -1,0 +1,24 @@
+# Chromapick Development Checklist & Phase Tracker
+
+- [x] **Phase 1: Environment and repository inspection**
+  - [x] Environment inspection (.NET SDK 9.0.315, Node v24.3.0, npm 11.19.0)
+  - [x] Feasibility analysis of Blazor WASM + Manifest V3
+  - [x] Risk register documented
+  - [x] Directory structure planned
+  - [x] Compact prompt formulated for downstream continuity
+
+- [ ] **Phase 2: Solution scaffold & working extension skeleton**
+  - [ ] Initialize `Chromapick.Core`, `Chromapick.Web` (Blazor WASM), `Chromapick.Tests`
+  - [ ] Initialize `Chromapick.Extension` (Manifest V3, TypeScript, bundler)
+  - [ ] Build and verify minimal popup running Blazor in Chrome
+
+- [ ] **Phase 3: Browser integration and native eyedropper**
+- [ ] **Phase 4: C# color engine**
+- [ ] **Phase 5: Converter interface and color history**
+- [ ] **Phase 6: Palette generation**
+- [ ] **Phase 7: Contrast checker and accessibility utilities**
+- [ ] **Phase 8: Gradient generator and developer exports**
+- [ ] **Phase 9: Webpage color inspection**
+- [ ] **Phase 10: UI/UX refinement**
+- [ ] **Phase 11: Comprehensive testing and hardening**
+- [ ] **Phase 12: Release and distribution**
