@@ -1,7 +1,56 @@
 ﻿@page "/"
+@inject IJSRuntime JS
 
-<PageTitle>Home</PageTitle>
+<div class="card">
+    <div class="card-title">Eyedropper</div>
+    <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
+        @(isPicking ? "Picking..." : "🎯 Pick Color")
+    </button>
+</div>
 
-<h1>Hello, world!</h1>
+<div class="card">
+    <div class="card-title">Active Color</div>
+    <div class="color-swatch-box">
+        <div class="swatch" style="background-color: @selectedColor;"></div>
+        <div class="color-details">
+            <span class="color-code"><strong>HEX:</strong> @selectedColor</span>
+            <span class="status-badge">
+                <span class="status-dot"></span>
+                @statusMessage
+            </span>
+        </div>
+    </div>
+</div>
 
-Welcome to your new app.
+@code {
+    private string selectedColor = "#3B82F6";
+    private string statusMessage = "Blazor WebAssembly Ready";
+    private bool isPicking = false;
+
+    private async Task PickColorAsync()
+    {
+        isPicking = true;
+        statusMessage = "Opening Eyedropper...";
+        try
+        {
+            var result = await JS.InvokeAsync<string?>("chromapickBridge.openEyeDropper");
+            if (!string.IsNullOrWhiteSpace(result))
+            {
+                selectedColor = result;
+                statusMessage = "Color picked successfully";
+            }
+            else
+            {
+                statusMessage = "Picker canceled";
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Notice: {ex.Message}";
+        }
+        finally
+        {
+            isPicking = false;
+        }
+    }
+}

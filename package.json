@@ -1,0 +1,17 @@
+{
+  "name": "chromapick",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chromapick Browser Extension Build Scripts",
+  "scripts": {
+    "build:dotnet": "dotnet publish src/Chromapick.Web/Chromapick.Web.csproj -c Release -o src/Chromapick.Web/bin/Release/net9.0/publish",
+    "build:ts": "tsc -p src/Chromapick.Extension/tsconfig.json",
+    "package": "node src/Chromapick.Extension/packaging/bundle.js",
+    "build": "npm run build:dotnet && npm run build:ts && npm run package",
+    "test": "dotnet test Chromapick.sln"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.308",
+    "typescript": "^5.8.2"
+  }
+}

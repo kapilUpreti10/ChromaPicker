@@ -1,16 +1,14 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+<div class="chromapick-app">
+    <header class="app-header">
+        <div class="brand">
+            <span class="logo-dot"></span>
+            <span class="title">Chromapick</span>
+            <span class="badge">v0.1.0</span>
         </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    </header>
+    <main class="app-content">
+        @Body
     </main>
 </div>
