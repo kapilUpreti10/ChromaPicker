@@ -7,10 +7,10 @@
   - [x] Directory structure planned
   - [x] Compact prompt formulated for downstream continuity
 
-- [ ] **Phase 2: Solution scaffold & working extension skeleton**
-  - [ ] Initialize `Chromapick.Core`, `Chromapick.Web` (Blazor WASM), `Chromapick.Tests`
-  - [ ] Initialize `Chromapick.Extension` (Manifest V3, TypeScript, bundler)
-  - [ ] Build and verify minimal popup running Blazor in Chrome
+- [x] **Phase 2: Solution scaffold & working extension skeleton**
+  - [x] Initialize `Chromapick.Core`, `Chromapick.Web` (Blazor WASM), `Chromapick.Tests`
+  - [x] Initialize `Chromapick.Extension` (Manifest V3, TypeScript, bundler)
+  - [x] Build and verify minimal popup running Blazor in Chrome (`dist-extension/`)
 
 - [ ] **Phase 3: Browser integration and native eyedropper**
 - [ ] **Phase 4: C# color engine**
