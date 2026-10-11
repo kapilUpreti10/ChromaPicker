@@ -31,7 +31,12 @@
   - [x] Build multi-tab popup UI in `Home.razor` (Picker, Converter with all format copy buttons, History grid with favorites/delete/clear)
   - [x] Unit tests for `ColorHistoryManager` (all 5 tests passing; total 24 tests passing)
   - [x] Verified full build and bundle in `dist-extension/`
-- [ ] **Phase 6: Palette generation**
+- [x] **Phase 6: Palette generation**
+  - [x] Implement `HarmonyType` enum and `PaletteGenerator` (Complementary, Analogous, Triadic, Split-Complementary, Monochromatic)
+  - [x] Implement `ColorPalette` and `PaletteItem` models with lock state and CSS custom properties / JSON exports
+  - [x] Build Palettes tab in `Home.razor` with interactive swatch locking, shuffle regeneration, and export buttons
+  - [x] Unit tests for palette harmonies, locked-color preservation, and exports (29 tests total passing)
+  - [x] Full build, test, and packaging verification in `dist-extension/`
 - [ ] **Phase 7: Contrast checker and accessibility utilities**
 - [ ] **Phase 8: Gradient generator and developer exports**
 - [ ] **Phase 9: Webpage color inspection**

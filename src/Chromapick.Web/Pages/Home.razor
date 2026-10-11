@@ -11,6 +11,7 @@
 <div class="tabs-header">
     <button class="tab-btn @(activeTab == "picker" ? "active" : "")" @onclick='() => SetTab("picker")'>Picker</button>
     <button class="tab-btn @(activeTab == "converter" ? "active" : "")" @onclick='() => SetTab("converter")'>Converter</button>
+    <button class="tab-btn @(activeTab == "palettes" ? "active" : "")" @onclick='() => SetTab("palettes")'>Palettes</button>
     <button class="tab-btn @(activeTab == "history" ? "active" : "")" @onclick='() => SetTab("history")'>
         History (@historyManager.Items.Count)
     </button>
@@ -107,6 +108,41 @@ else if (activeTab == "converter")
         </div>
     </div>
 }
+else if (activeTab == "palettes")
+{
+    <div class="card">
+        <div class="card-title">Palette Harmony</div>
+        <div class="harmony-select-row">
+            <select class="select-field" @bind="selectedHarmony" @bind:after="RegeneratePalette">
+                <option value="@HarmonyType.Complementary">Complementary</option>
+                <option value="@HarmonyType.Analogous">Analogous</option>
+                <option value="@HarmonyType.Triadic">Triadic</option>
+                <option value="@HarmonyType.SplitComplementary">Split-Complementary</option>
+                <option value="@HarmonyType.Monochromatic">Monochromatic</option>
+            </select>
+            <button class="btn-icon" @onclick="RegeneratePalette" title="Regenerate unlocked colors">⟳ Shuffle</button>
+        </div>
+
+        <div class="palette-swatches-strip">
+            @foreach (var item in currentPalette.Colors)
+            {
+                <div class="palette-swatch-box" style="background-color: @item.Color.Hex;" @onclick="() => SelectHistoryColor(item.Color.Hex)">
+                    <div class="palette-swatch-actions" @onclick:stopPropagation="true">
+                        <button class="lock-btn @(item.IsLocked ? "locked" : "")" @onclick="() => ToggleLock(item)" title="@(item.IsLocked ? "Unlock" : "Lock")">
+                            @(item.IsLocked ? "🔒" : "🔓")
+                        </button>
+                    </div>
+                    <span class="palette-swatch-hex">@item.Color.Hex</span>
+                </div>
+            }
+        </div>
+
+        <div class="export-actions-row">
+            <button class="btn-secondary" @onclick="ExportCssAsync">Copy CSS Variables</button>
+            <button class="btn-secondary" @onclick="ExportJsonAsync">Copy JSON</button>
+        </div>
+    </div>
+}
 else if (activeTab == "history")
 {
     <div class="card">
@@ -155,10 +191,15 @@ else if (activeTab == "history")
     private string? copiedItem = null;
     private ColorHistoryManager historyManager = new();
 
+    private HarmonyType selectedHarmony = HarmonyType.Complementary;
+    private ColorPalette currentPalette = new();
+
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony);
+
             var saved = await Storage.GetItemAsync<List<ColorHistoryItem>>(StorageKeyHistory);
             if (saved != null && saved.Any())
             {
@@ -167,6 +208,7 @@ else if (activeTab == "history")
                 {
                     activeColor = parsed;
                     inputColorText = activeColor.Hex;
+                    currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony);
                 }
             }
         }
@@ -179,6 +221,32 @@ else if (activeTab == "history")
     private void SetTab(string tab)
     {
         activeTab = tab;
+        if (tab == "palettes")
+        {
+            RegeneratePalette();
+        }
+    }
+
+    private void RegeneratePalette()
+    {
+        currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony, currentPalette);
+    }
+
+    private void ToggleLock(PaletteItem item)
+    {
+        item.IsLocked = !item.IsLocked;
+    }
+
+    private async Task ExportCssAsync()
+    {
+        var css = currentPalette.ToCssVariables();
+        await CopyAsync(css);
+    }
+
+    private async Task ExportJsonAsync()
+    {
+        var json = currentPalette.ToJson();
+        await CopyAsync(json);
     }
 
     private async Task PickColorAsync()
@@ -196,6 +264,7 @@ else if (activeTab == "history")
                 {
                     activeColor = parsed;
                     inputColorText = activeColor.Hex;
+                    currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony);
                     historyManager.AddColor(activeColor.Hex);
                     await PersistHistoryAsync();
                     statusMessage = "Color sampled & saved";
@@ -222,6 +291,7 @@ else if (activeTab == "history")
         if (ColorConverter.TryParse(inputColorText, out var parsed))
         {
             activeColor = parsed;
+            currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony);
             isError = false;
         }
     }
@@ -232,6 +302,7 @@ else if (activeTab == "history")
         {
             activeColor = parsed;
             inputColorText = hex;
+            currentPalette = PaletteGenerator.Generate(activeColor, selectedHarmony);
             activeTab = "converter";
         }
     }
