@@ -18,7 +18,12 @@
   - [x] Native EyeDropper API integration in `bridge.ts` with signal abort, deduplication, and Esc key handling
   - [x] UI integration in `Home.razor` with live hex copy and status messages
   - [x] Unit tests for picker models and pipeline verification in `dist-extension/`
-- [ ] **Phase 4: C# color engine**
+- [x] **Phase 4: C# color engine**
+  - [x] Implement domain models: `RgbColor`, `HslColor`, `ColorValue`, and `ColorFormat`
+  - [x] Implement `ColorConverter` for HEX (standard and shorthand), HEX8, RGB, RGBA, HSL, HSLA with alpha support
+  - [x] Implement `ColorValidator` for format validation and boundary checks
+  - [x] Write 19 comprehensive unit tests in `Chromapick.Tests` covering conversions, round-trips, and boundaries
+  - [x] Verified full build and bundle generation in `dist-extension/`
 - [ ] **Phase 5: Converter interface and color history**
 - [ ] **Phase 6: Palette generation**
 - [ ] **Phase 7: Contrast checker and accessibility utilities**
