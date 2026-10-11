@@ -1,73 +1,215 @@
 ﻿@page "/"
+@using Chromapick.Core
+@using Chromapick.Core.Enums
 @using Chromapick.Core.Interfaces
+@using Chromapick.Core.Models
+@using Chromapick.Core.Validation
 @inject IColorPickerProvider ColorPicker
 @inject IClipboardService Clipboard
+@inject IStorageService Storage
 
-<div class="card">
-    <div class="card-title">Native Eyedropper</div>
-    <div class="action-row">
-        <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
-            @(isPicking ? "Sampling Color..." : "🎯 Pick Color")
-        </button>
-    </div>
-    <div class="tip-text">Press <strong>Esc</strong> to cancel sampling at any time.</div>
+<div class="tabs-header">
+    <button class="tab-btn @(activeTab == "picker" ? "active" : "")" @onclick='() => SetTab("picker")'>Picker</button>
+    <button class="tab-btn @(activeTab == "converter" ? "active" : "")" @onclick='() => SetTab("converter")'>Converter</button>
+    <button class="tab-btn @(activeTab == "history" ? "active" : "")" @onclick='() => SetTab("history")'>
+        History (@historyManager.Items.Count)
+    </button>
 </div>
 
-<div class="card">
-    <div class="card-title">Active Color</div>
-    <div class="color-swatch-box">
-        <div class="swatch" style="background-color: @selectedColor;"></div>
-        <div class="color-details">
-            <div class="hex-row">
-                <span class="color-code">@selectedColor</span>
-                <button class="btn-icon" @onclick="CopyHexAsync" title="Copy HEX" aria-label="Copy HEX">
-                    @(copied ? "✓ Copied" : "Copy")
-                </button>
+@if (activeTab == "picker")
+{
+    <div class="card">
+        <div class="card-title">Eyedropper</div>
+        <div class="action-row">
+            <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
+                @(isPicking ? "Sampling Screen..." : "🎯 Pick Color")
+            </button>
+        </div>
+        <div class="tip-text">Press <strong>Esc</strong> to cancel sampling.</div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Active Color</div>
+        <div class="color-swatch-box">
+            <div class="swatch" style="background-color: @activeColor.Hex;"></div>
+            <div class="color-details">
+                <div class="hex-row">
+                    <span class="color-code">@activeColor.Hex</span>
+                    <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex)' title="Copy HEX">
+                        @(copiedItem == activeColor.Hex ? "✓" : "Copy")
+                    </button>
+                </div>
+                <span class="status-badge @(isError ? "status-error" : "")">
+                    <span class="status-dot"></span>
+                    @statusMessage
+                </span>
             </div>
-            <span class="status-badge @(isError ? "status-error" : "")">
-                <span class="status-dot"></span>
-                @statusMessage
-            </span>
         </div>
     </div>
-</div>
+}
+else if (activeTab == "converter")
+{
+    <div class="card">
+        <div class="card-title">Color Input & Preview</div>
+        <div class="color-swatch-box">
+            <div class="swatch" style="background-color: @activeColor.Hex;"></div>
+            <div class="input-with-button">
+                <input type="text" class="input-field" @bind="inputColorText" @bind:event="oninput" @bind:after="OnInputColorChanged" placeholder="e.g. #3B82F6, rgb(59,130,246)" />
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Formats</div>
+        <div class="format-list">
+            <div class="format-item">
+                <span class="format-label">HEX</span>
+                <span class="format-value">@activeColor.Hex</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex)'>
+                    @(copiedItem == activeColor.Hex ? "✓" : "Copy")
+                </button>
+            </div>
+            <div class="format-item">
+                <span class="format-label">HEX8</span>
+                <span class="format-value">@activeColor.Hex8</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex8)'>
+                    @(copiedItem == activeColor.Hex8 ? "✓" : "Copy")
+                </button>
+            </div>
+            <div class="format-item">
+                <span class="format-label">RGB</span>
+                <span class="format-value">@activeColor.Format(ColorFormat.Rgb)</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Rgb))'>
+                    @(copiedItem == activeColor.Format(ColorFormat.Rgb) ? "✓" : "Copy")
+                </button>
+            </div>
+            <div class="format-item">
+                <span class="format-label">RGBA</span>
+                <span class="format-value">@activeColor.Format(ColorFormat.Rgba)</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Rgba))'>
+                    @(copiedItem == activeColor.Format(ColorFormat.Rgba) ? "✓" : "Copy")
+                </button>
+            </div>
+            <div class="format-item">
+                <span class="format-label">HSL</span>
+                <span class="format-value">@activeColor.Format(ColorFormat.Hsl)</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Hsl))'>
+                    @(copiedItem == activeColor.Format(ColorFormat.Hsl) ? "✓" : "Copy")
+                </button>
+            </div>
+            <div class="format-item">
+                <span class="format-label">HSLA</span>
+                <span class="format-value">@activeColor.Format(ColorFormat.Hsla)</span>
+                <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Hsla))'>
+                    @(copiedItem == activeColor.Format(ColorFormat.Hsla) ? "✓" : "Copy")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+else if (activeTab == "history")
+{
+    <div class="card">
+        <div class="history-actions-row">
+            <span class="card-title" style="margin-bottom:0;">Recent Colors</span>
+            <div class="history-btn-group">
+                <button class="btn-icon" @onclick="ClearHistoryAsync" title="Clear non-favorites">Clear</button>
+            </div>
+        </div>
+
+        @if (!historyManager.Items.Any())
+        {
+            <div class="empty-state">No colors picked or saved yet.</div>
+        }
+        else
+        {
+            <div class="history-grid">
+                @foreach (var item in historyManager.Items)
+                {
+                    <div class="history-card" @onclick="() => SelectHistoryColor(item.Hex)">
+                        <div class="history-swatch" style="background-color: @item.Hex;"></div>
+                        <div class="history-meta">
+                            <span class="history-hex">@item.Hex</span>
+                            <div class="history-buttons" @onclick:stopPropagation="true">
+                                <button class="fav-btn @(item.IsFavorite ? "active" : "")" @onclick="() => ToggleFavAsync(item.Id)">
+                                    @(item.IsFavorite ? "★" : "☆")
+                                </button>
+                                <button class="del-btn" @onclick="() => RemoveHistoryItemAsync(item.Id)">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
 
 @code {
-    private string selectedColor = "#3B82F6";
-    private string statusMessage = "Ready to pick color";
+    private const string StorageKeyHistory = "chromapick_history";
+    private string activeTab = "picker";
+    private ColorValue activeColor = ColorConverter.FromRgb(59, 130, 246);
+    private string inputColorText = "#3B82F6";
+    private string statusMessage = "Ready";
     private bool isPicking = false;
     private bool isError = false;
-    private bool copied = false;
+    private string? copiedItem = null;
+    private ColorHistoryManager historyManager = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var saved = await Storage.GetItemAsync<List<ColorHistoryItem>>(StorageKeyHistory);
+            if (saved != null && saved.Any())
+            {
+                historyManager = new ColorHistoryManager(saved);
+                if (ColorConverter.TryParse(saved[0].Hex, out var parsed))
+                {
+                    activeColor = parsed;
+                    inputColorText = activeColor.Hex;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Init] Storage read error: {ex.Message}");
+        }
+    }
+
+    private void SetTab(string tab)
+    {
+        activeTab = tab;
+    }
 
     private async Task PickColorAsync()
     {
         isPicking = true;
         isError = false;
-        copied = false;
-        statusMessage = "Click anywhere on the screen to sample a pixel...";
+        statusMessage = "Click anywhere on the screen...";
 
         try
         {
             var result = await ColorPicker.PickColorAsync();
             if (result.Success && !string.IsNullOrWhiteSpace(result.Hex))
             {
-                selectedColor = result.Hex;
-                statusMessage = "Color sampled successfully";
+                if (ColorConverter.TryParse(result.Hex, out var parsed))
+                {
+                    activeColor = parsed;
+                    inputColorText = activeColor.Hex;
+                    historyManager.AddColor(activeColor.Hex);
+                    await PersistHistoryAsync();
+                    statusMessage = "Color sampled & saved";
+                }
             }
             else if (result.Canceled)
             {
-                statusMessage = "Sampling canceled by user";
+                statusMessage = "Canceled by user";
             }
             else
             {
                 isError = true;
-                statusMessage = result.ErrorMessage ?? "Color pick failed";
+                statusMessage = result.ErrorMessage ?? "Failed to sample color";
             }
-        }
-        catch (Exception ex)
-        {
-            isError = true;
-            statusMessage = ex.Message;
         }
         finally
         {
@@ -75,21 +217,61 @@
         }
     }
 
-    private async Task CopyHexAsync()
+    private void OnInputColorChanged()
     {
-        var success = await Clipboard.CopyTextAsync(selectedColor);
+        if (ColorConverter.TryParse(inputColorText, out var parsed))
+        {
+            activeColor = parsed;
+            isError = false;
+        }
+    }
+
+    private void SelectHistoryColor(string hex)
+    {
+        if (ColorConverter.TryParse(hex, out var parsed))
+        {
+            activeColor = parsed;
+            inputColorText = hex;
+            activeTab = "converter";
+        }
+    }
+
+    private async Task ToggleFavAsync(string id)
+    {
+        if (historyManager.ToggleFavorite(id))
+        {
+            await PersistHistoryAsync();
+        }
+    }
+
+    private async Task RemoveHistoryItemAsync(string id)
+    {
+        if (historyManager.Remove(id))
+        {
+            await PersistHistoryAsync();
+        }
+    }
+
+    private async Task ClearHistoryAsync()
+    {
+        historyManager.ClearNonFavorites();
+        await PersistHistoryAsync();
+    }
+
+    private async Task PersistHistoryAsync()
+    {
+        await Storage.SetItemAsync(StorageKeyHistory, historyManager.Items.ToList());
+    }
+
+    private async Task CopyAsync(string text)
+    {
+        var success = await Clipboard.CopyTextAsync(text);
         if (success)
         {
-            copied = true;
-            statusMessage = "Copied HEX to clipboard";
+            copiedItem = text;
             StateHasChanged();
-            await Task.Delay(1500);
-            copied = false;
-        }
-        else
-        {
-            isError = true;
-            statusMessage = "Failed to copy to clipboard";
+            await Task.Delay(1200);
+            copiedItem = null;
         }
     }
 }

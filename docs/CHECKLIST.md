@@ -24,7 +24,13 @@
   - [x] Implement `ColorValidator` for format validation and boundary checks
   - [x] Write 19 comprehensive unit tests in `Chromapick.Tests` covering conversions, round-trips, and boundaries
   - [x] Verified full build and bundle generation in `dist-extension/`
-- [ ] **Phase 5: Converter interface and color history**
+- [x] **Phase 5: Converter interface and color history**
+  - [x] Implement `ColorHistoryItem` and `IStorageService` in `Chromapick.Core`
+  - [x] Implement `ColorHistoryManager` with duplicate prevention, recency promotion, favorite pinning, and size trimming
+  - [x] Implement `BrowserStorageService` backing `chrome.storage.local` with fallback
+  - [x] Build multi-tab popup UI in `Home.razor` (Picker, Converter with all format copy buttons, History grid with favorites/delete/clear)
+  - [x] Unit tests for `ColorHistoryManager` (all 5 tests passing; total 24 tests passing)
+  - [x] Verified full build and bundle in `dist-extension/`
 - [ ] **Phase 6: Palette generation**
 - [ ] **Phase 7: Contrast checker and accessibility utilities**
 - [ ] **Phase 8: Gradient generator and developer exports**
