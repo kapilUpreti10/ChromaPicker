@@ -37,7 +37,14 @@
   - [x] Build Palettes tab in `Home.razor` with interactive swatch locking, shuffle regeneration, and export buttons
   - [x] Unit tests for palette harmonies, locked-color preservation, and exports (29 tests total passing)
   - [x] Full build, test, and packaging verification in `dist-extension/`
-- [ ] **Phase 7: Contrast checker and accessibility utilities**
+- [x] **Phase 7: Contrast checker and accessibility utilities**
+  - [x] Implement `ContrastChecker` with WCAG 2.1 relative luminance and contrast ratio calculations
+  - [x] Implement `ContrastResult` model with AA/AAA pass/fail for normal text, large text, and UI components
+  - [x] Implement `WcagLevel` enum (Fail, AA_Large, AA, AAA)
+  - [x] Implement `SuggestForeground` auto-suggestion (black vs white based on background luminance)
+  - [x] Build Contrast tab in `Home.razor` with foreground/background inputs, live preview, swap, and WCAG badges
+  - [x] Unit tests for luminance, contrast ratio, WCAG levels, symmetry, suggest foreground, display format (15 tests; 44 total passing)
+  - [x] Full build, test, and packaging verification in `dist-extension/`
 - [ ] **Phase 8: Gradient generator and developer exports**
 - [ ] **Phase 9: Webpage color inspection**
 - [ ] **Phase 10: UI/UX refinement**

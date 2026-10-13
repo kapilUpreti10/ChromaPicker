@@ -12,6 +12,7 @@
     <button class="tab-btn @(activeTab == "picker" ? "active" : "")" @onclick='() => SetTab("picker")'>Picker</button>
     <button class="tab-btn @(activeTab == "converter" ? "active" : "")" @onclick='() => SetTab("converter")'>Converter</button>
     <button class="tab-btn @(activeTab == "palettes" ? "active" : "")" @onclick='() => SetTab("palettes")'>Palettes</button>
+    <button class="tab-btn @(activeTab == "contrast" ? "active" : "")" @onclick='() => SetTab("contrast")'>Contrast</button>
     <button class="tab-btn @(activeTab == "history" ? "active" : "")" @onclick='() => SetTab("history")'>
         History (@historyManager.Items.Count)
     </button>
@@ -143,6 +144,74 @@ else if (activeTab == "palettes")
         </div>
     </div>
 }
+else if (activeTab == "contrast")
+{
+    <div class="card">
+        <div class="card-title">WCAG Contrast Checker</div>
+        <div class="contrast-inputs">
+            <div class="contrast-color-group">
+                <label class="contrast-label">Foreground</label>
+                <div class="contrast-color-row">
+                    <div class="contrast-swatch" style="background-color: @contrastFg.Hex;"></div>
+                    <input type="text" class="input-field" @bind="contrastFgText" @bind:event="oninput" @bind:after="OnContrastInputChanged" placeholder="#000000" />
+                </div>
+            </div>
+            <div class="contrast-swap-row">
+                <button class="btn-icon" @onclick="SwapContrastColors" title="Swap colors">⇅ Swap</button>
+                <button class="btn-icon" @onclick="UseActiveAsFg" title="Use active color as foreground">← Active</button>
+            </div>
+            <div class="contrast-color-group">
+                <label class="contrast-label">Background</label>
+                <div class="contrast-color-row">
+                    <div class="contrast-swatch" style="background-color: @contrastBg.Hex;"></div>
+                    <input type="text" class="input-field" @bind="contrastBgText" @bind:event="oninput" @bind:after="OnContrastInputChanged" placeholder="#FFFFFF" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Preview</div>
+        <div class="contrast-preview" style="background-color: @contrastBg.Hex; color: @contrastFg.Hex;">
+            <span class="preview-normal">Normal text (14px)</span>
+            <span class="preview-large">Large text (18px+)</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="contrast-ratio-display">
+            <span class="ratio-value">@contrastResult.RatioDisplay</span>
+            <span class="ratio-label">contrast ratio</span>
+        </div>
+
+        <div class="wcag-results">
+            <div class="wcag-row">
+                <span class="wcag-criterion">Normal Text</span>
+                <span class="wcag-badge @(contrastResult.PassesAA_NormalText ? "pass" : "fail")">
+                    AA @(contrastResult.PassesAA_NormalText ? "Pass" : "Fail")
+                </span>
+                <span class="wcag-badge @(contrastResult.PassesAAA_NormalText ? "pass" : "fail")">
+                    AAA @(contrastResult.PassesAAA_NormalText ? "Pass" : "Fail")
+                </span>
+            </div>
+            <div class="wcag-row">
+                <span class="wcag-criterion">Large Text</span>
+                <span class="wcag-badge @(contrastResult.PassesAA_LargeText ? "pass" : "fail")">
+                    AA @(contrastResult.PassesAA_LargeText ? "Pass" : "Fail")
+                </span>
+                <span class="wcag-badge @(contrastResult.PassesAAA_LargeText ? "pass" : "fail")">
+                    AAA @(contrastResult.PassesAAA_LargeText ? "Pass" : "Fail")
+                </span>
+            </div>
+            <div class="wcag-row">
+                <span class="wcag-criterion">UI Components</span>
+                <span class="wcag-badge @(contrastResult.PassesAA_UiComponent ? "pass" : "fail")">
+                    AA @(contrastResult.PassesAA_UiComponent ? "Pass" : "Fail")
+                </span>
+            </div>
+        </div>
+    </div>
+}
 else if (activeTab == "history")
 {
     <div class="card">
@@ -193,6 +262,13 @@ else if (activeTab == "history")
 
     private HarmonyType selectedHarmony = HarmonyType.Complementary;
     private ColorPalette currentPalette = new();
+
+    private ColorValue contrastFg = ColorConverter.FromRgb(0, 0, 0);
+    private ColorValue contrastBg = ColorConverter.FromRgb(255, 255, 255);
+    private string contrastFgText = "#000000";
+    private string contrastBgText = "#FFFFFF";
+    private ContrastResult contrastResult = ContrastChecker.Evaluate(
+        ColorConverter.FromRgb(0, 0, 0), ColorConverter.FromRgb(255, 255, 255));
 
     protected override async Task OnInitializedAsync()
     {
@@ -327,6 +403,29 @@ else if (activeTab == "history")
     {
         historyManager.ClearNonFavorites();
         await PersistHistoryAsync();
+    }
+
+    private void OnContrastInputChanged()
+    {
+        if (ColorConverter.TryParse(contrastFgText, out var fg))
+            contrastFg = fg;
+        if (ColorConverter.TryParse(contrastBgText, out var bg))
+            contrastBg = bg;
+        contrastResult = ContrastChecker.Evaluate(contrastFg, contrastBg);
+    }
+
+    private void SwapContrastColors()
+    {
+        (contrastFg, contrastBg) = (contrastBg, contrastFg);
+        (contrastFgText, contrastBgText) = (contrastBgText, contrastFgText);
+        contrastResult = ContrastChecker.Evaluate(contrastFg, contrastBg);
+    }
+
+    private void UseActiveAsFg()
+    {
+        contrastFg = activeColor;
+        contrastFgText = activeColor.Hex;
+        contrastResult = ContrastChecker.Evaluate(contrastFg, contrastBg);
     }
 
     private async Task PersistHistoryAsync()

@@ -435,3 +435,124 @@ body {
     text-align: center;
     padding: 24px 0;
 }
+
+.contrast-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.contrast-color-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contrast-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.contrast-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.contrast-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+}
+
+.contrast-swap-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 2px 0;
+}
+
+.contrast-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+.preview-normal {
+    font-size: 14px;
+}
+
+.preview-large {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.contrast-ratio-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.ratio-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--text-primary);
+}
+
+.ratio-label {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.wcag-results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wcag-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background-color: #0f172a;
+    border-radius: 4px;
+}
+
+.wcag-criterion {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.wcag-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.wcag-badge.pass {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.wcag-badge.fail {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--error);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
