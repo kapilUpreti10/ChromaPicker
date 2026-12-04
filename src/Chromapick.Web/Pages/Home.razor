@@ -7,12 +7,15 @@
 @inject IColorPickerProvider ColorPicker
 @inject IClipboardService Clipboard
 @inject IStorageService Storage
+@inject IJSRuntime JS
 
 <div class="tabs-header">
     <button class="tab-btn @(activeTab == "picker" ? "active" : "")" @onclick='() => SetTab("picker")'>Picker</button>
     <button class="tab-btn @(activeTab == "converter" ? "active" : "")" @onclick='() => SetTab("converter")'>Converter</button>
     <button class="tab-btn @(activeTab == "palettes" ? "active" : "")" @onclick='() => SetTab("palettes")'>Palettes</button>
     <button class="tab-btn @(activeTab == "contrast" ? "active" : "")" @onclick='() => SetTab("contrast")'>Contrast</button>
+    <button class="tab-btn @(activeTab == "gradients" ? "active" : "")" @onclick='() => SetTab("gradients")'>Gradients</button>
+    <button class="tab-btn @(activeTab == "inspect" ? "active" : "")" @onclick='() => SetTab("inspect")'>Inspect</button>
     <button class="tab-btn @(activeTab == "history" ? "active" : "")" @onclick='() => SetTab("history")'>
         History (@historyManager.Items.Count)
     </button>
@@ -212,6 +215,31 @@ else if (activeTab == "contrast")
         </div>
     </div>
 }
+else if (activeTab == "gradients")
+{
+    <div class="card">
+        <div class="card-title">CSS Gradient Generator</div>
+        <div class="gradient-preview" style="background: @GradientCss"></div>
+        <div class="gradient-inputs">
+            <label>Start <input type="text" class="input-field" @bind="gradientStartText" @bind:event="oninput" @bind:after="OnGradientChanged" /></label>
+            <label>End <input type="text" class="input-field" @bind="gradientEndText" @bind:event="oninput" @bind:after="OnGradientChanged" /></label>
+            <label>Direction <select class="select-field" @bind="gradientDirection" @bind:after="OnGradientChanged">@foreach (var direction in Enum.GetValues<GradientDirection>()) { <option value="@direction">@direction</option> }</select></label>
+        </div>
+        <div class="export-actions-row">
+            <button class="btn-secondary" @onclick='() => CopyAsync(GradientCss)'>Copy CSS</button>
+            <button class="btn-secondary" @onclick='() => CopyAsync(GradientGenerator.ToJson(gradient))'>Copy JSON</button>
+        </div>
+    </div>
+}
+else if (activeTab == "inspect")
+{
+    <div class="card">
+        <div class="card-title">Webpage Colors</div>
+        <button class="btn-primary" @onclick="InspectPageAsync" disabled="@isInspecting">@(isInspecting ? "Inspecting..." : "Inspect Active Page")</button>
+        @if (!inspectedColors.Any()) { <div class="empty-state">Inspect the active webpage to extract its dominant CSS colors.</div> }
+        else { <div class="inspection-grid">@foreach (var color in inspectedColors) { <button class="inspection-item" @onclick='() => SelectHistoryColor(color.Hex)'><span class="inspection-swatch" style="background-color:@color.Hex"></span><span>@color.Hex</span><span class="inspection-count">@color.Count</span></button> }</div> }
+    </div>
+}
 else if (activeTab == "history")
 {
     <div class="card">
@@ -269,6 +297,13 @@ else if (activeTab == "history")
     private string contrastBgText = "#FFFFFF";
     private ContrastResult contrastResult = ContrastChecker.Evaluate(
         ColorConverter.FromRgb(0, 0, 0), ColorConverter.FromRgb(255, 255, 255));
+    private GradientValue gradient = GradientGenerator.Create(ColorConverter.FromRgb(59, 130, 246), ColorConverter.FromRgb(236, 72, 153));
+    private string gradientStartText = "#3B82F6";
+    private string gradientEndText = "#EC4899";
+    private GradientDirection gradientDirection = GradientDirection.Right;
+    private List<InspectedColor> inspectedColors = new();
+    private bool isInspecting;
+    private string GradientCss => GradientGenerator.ToCss(gradient);
 
     protected override async Task OnInitializedAsync()
     {
@@ -403,6 +438,25 @@ else if (activeTab == "history")
     {
         historyManager.ClearNonFavorites();
         await PersistHistoryAsync();
+    }
+
+    private void OnGradientChanged()
+    {
+        if (ColorConverter.TryParse(gradientStartText, out var start) && ColorConverter.TryParse(gradientEndText, out var end))
+            gradient = GradientGenerator.Create(start, end, gradientDirection);
+    }
+
+    private async Task InspectPageAsync()
+    {
+        isInspecting = true;
+        try
+        {
+            inspectedColors = await JS.InvokeAsync<List<InspectedColor>>("chromapickBridge.inspectPageColors");
+        }
+        finally
+        {
+            isInspecting = false;
+        }
     }
 
     private void OnContrastInputChanged()

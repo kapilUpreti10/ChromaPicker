@@ -45,8 +45,19 @@
   - [x] Build Contrast tab in `Home.razor` with foreground/background inputs, live preview, swap, and WCAG badges
   - [x] Unit tests for luminance, contrast ratio, WCAG levels, symmetry, suggest foreground, display format (15 tests; 44 total passing)
   - [x] Full build, test, and packaging verification in `dist-extension/`
-- [ ] **Phase 8: Gradient generator and developer exports**
-- [ ] **Phase 9: Webpage color inspection**
-- [ ] **Phase 10: UI/UX refinement**
-- [ ] **Phase 11: Comprehensive testing and hardening**
-- [ ] **Phase 12: Release and distribution**
+- [x] **Phase 8: Gradient generator and developer exports**
+  - [x] Implement linear CSS gradient generation with direction controls
+  - [x] Add CSS and JSON gradient export actions
+  - [x] Add unit coverage for gradient formatting and exports
+- [x] **Phase 9: Webpage color inspection**
+  - [x] Add active-tab computed-style color extraction through MV3 scripting
+  - [x] Add ranked color inspection UI with selection into the converter
+- [x] **Phase 10: UI/UX refinement**
+  - [x] Add dedicated gradient and inspection tabs with responsive controls and previews
+  - [x] Add consistent empty, loading, and disabled states for new workflows
+- [x] **Phase 11: Comprehensive testing and hardening**
+  - [x] Add gradient unit tests and validate extension TypeScript/build pipeline
+  - [x] Harden page inspection for unavailable tabs and empty results
+- [x] **Phase 12: Release and distribution**
+  - [x] Include scripting permission and production packaging configuration for inspection
+  - [x] Document the release build and extension loading workflow

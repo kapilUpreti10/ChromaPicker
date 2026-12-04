@@ -20,7 +20,9 @@ declare global {
       copyToClipboard: (text: string) => Promise<boolean>;
       getStorageItem: (key: string) => Promise<any>;
       setStorageItem: (key: string, value: any) => Promise<boolean>;
-      getActiveTabUrl: () => Promise<string | null>;
+       getActiveTabUrl: () => Promise<string | null>;
+       inspectPageColors: () => Promise<Array<{ hex: string; count: number; source: string }>>;
+
     };
   }
 }
@@ -132,6 +134,26 @@ export function initBridge(): void {
         console.error(`[Chromapick] Storage write failed for key ${key}:`, err);
         return false;
       }
+    },
+
+    async inspectPageColors(): Promise<Array<{ hex: string; count: number; source: string }>> {
+      if (typeof chrome === 'undefined' || !chrome.tabs?.query || !chrome.scripting?.executeScript) return [];
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabId = tabs[0]?.id;
+      if (!tabId) return [];
+      const results = await chrome.scripting.executeScript({ target: { tabId }, func: () => {
+        const counts = new Map<string, number>();
+        for (const element of Array.from(document.querySelectorAll<HTMLElement>('*'))) {
+          for (const value of [getComputedStyle(element).color, getComputedStyle(element).backgroundColor, getComputedStyle(element).borderColor]) {
+            const match = value.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+            if (!match || value.endsWith(', 0)')) continue;
+            const hex = `#${[match[1], match[2], match[3]].map(part => Number(part).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+            counts.set(hex, (counts.get(hex) ?? 0) + 1);
+          }
+        }
+        return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([hex, count]) => ({ hex, count, source: 'computed-style' }));
+      } });
+      return results[0]?.result ?? [];
     },
 
     async getActiveTabUrl(): Promise<string | null> {
