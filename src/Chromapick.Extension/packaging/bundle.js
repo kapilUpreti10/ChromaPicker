@@ -88,7 +88,7 @@ async function bundle() {
   }
 
   const loaderPath = path.join(DIST_DIR, 'blazor-start.js');
-  fs.writeFileSync(loaderPath, "Blazor.start({ loadBootResource: (type, name, defaultUri) => defaultUri.replace('_framework/', 'framework/') });\n", 'utf8');
+  fs.writeFileSync(loaderPath, "const startBlazor = () => Blazor.start({ loadBootResource: (type, name, defaultUri) => defaultUri.replace(/_framework\\//g, 'framework/') });\nif (window.chromapickBridge) { startBlazor(); } else { window.addEventListener('chromapick-bridge-ready', startBlazor, { once: true }); }\n", 'utf8');
 
   const indexHtmlPath = path.join(DIST_DIR, 'index.html');
   if (fs.existsSync(indexHtmlPath)) {
@@ -96,7 +96,7 @@ async function bundle() {
     htmlContent = htmlContent.replaceAll('_framework/', 'framework/');
     htmlContent = htmlContent.replace(
       '<script src="framework/blazor.webassembly.js"></script>',
-      '<script type="module" src="bridge.js"></script>\n    <script src="framework/blazor.webassembly.js" autostart="false"></script>\n    <script src="blazor-start.js"></script>'
+      '<script src="bridge.js"></script>\n    <script src="framework/blazor.webassembly.js" autostart="false"></script>\n    <script src="blazor-start.js"></script>'
     );
     fs.writeFileSync(indexHtmlPath, htmlContent, 'utf8');
     console.log('[Packaging] Prepared extension-safe Blazor framework paths');

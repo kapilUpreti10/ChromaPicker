@@ -1,30 +1,27 @@
 // Chromapick Extension Bridge (Interop between Blazor WASM and Chrome APIs)
 
-export interface BridgePickResponse {
+interface BridgePickResponse {
   success: boolean;
   hex?: string;
   canceled: boolean;
   errorMessage?: string;
 }
 
-declare global {
-  interface Window {
-    EyeDropper?: {
-      new (): {
-        open(options?: { signal?: AbortSignal }): Promise<{ sRGBHex: string }>;
-      };
+interface Window {
+  EyeDropper?: {
+    new (): {
+      open(options?: { signal?: AbortSignal }): Promise<{ sRGBHex: string }>;
     };
-    chromapickBridge: {
-      isEyeDropperSupported: () => Promise<boolean>;
-      openEyeDropper: () => Promise<BridgePickResponse>;
-      copyToClipboard: (text: string) => Promise<boolean>;
-      getStorageItem: (key: string) => Promise<any>;
-      setStorageItem: (key: string, value: any) => Promise<boolean>;
-       getActiveTabUrl: () => Promise<string | null>;
-       inspectPageColors: () => Promise<Array<{ hex: string; count: number; source: string }>>;
-
-    };
-  }
+  };
+  chromapickBridge: {
+    isEyeDropperSupported: () => Promise<boolean>;
+    openEyeDropper: () => Promise<BridgePickResponse>;
+    copyToClipboard: (text: string) => Promise<boolean>;
+    getStorageItem: (key: string) => Promise<any>;
+    setStorageItem: (key: string, value: any) => Promise<boolean>;
+    getActiveTabUrl: () => Promise<string | null>;
+    inspectPageColors: () => Promise<Array<{ hex: string; count: number; source: string }>>;
+  };
 }
 
 let activeAbortController: AbortController | null = null;
@@ -177,7 +174,7 @@ function initBridge(): void {
     }
   });
 
-  console.log('[Chromapick] chromapickBridge initialized.');
+  window.dispatchEvent(new Event('chromapick-bridge-ready'));
 }
 
 initBridge();

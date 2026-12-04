@@ -27,7 +27,7 @@
         <div class="card-title">Eyedropper</div>
         <div class="action-row">
             <button class="btn-primary" @onclick="PickColorAsync" disabled="@isPicking">
-                @(isPicking ? "Sampling Screen..." : "🎯 Pick Color")
+                @(isPicking ? "Sampling Screen..." : "Pick Color")
             </button>
         </div>
         <div class="tip-text">Press <strong>Esc</strong> to cancel sampling.</div>
@@ -41,7 +41,7 @@
                 <div class="hex-row">
                     <span class="color-code">@activeColor.Hex</span>
                     <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex)' title="Copy HEX">
-                        @(copiedItem == activeColor.Hex ? "✓" : "Copy")
+                        @(copiedItem == activeColor.Hex ? "Copied" : "Copy")
                     </button>
                 </div>
                 <span class="status-badge @(isError ? "status-error" : "")">
@@ -71,42 +71,42 @@ else if (activeTab == "converter")
                 <span class="format-label">HEX</span>
                 <span class="format-value">@activeColor.Hex</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex)'>
-                    @(copiedItem == activeColor.Hex ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Hex ? "Copied" : "Copy")
                 </button>
             </div>
             <div class="format-item">
                 <span class="format-label">HEX8</span>
                 <span class="format-value">@activeColor.Hex8</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Hex8)'>
-                    @(copiedItem == activeColor.Hex8 ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Hex8 ? "Copied" : "Copy")
                 </button>
             </div>
             <div class="format-item">
                 <span class="format-label">RGB</span>
                 <span class="format-value">@activeColor.Format(ColorFormat.Rgb)</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Rgb))'>
-                    @(copiedItem == activeColor.Format(ColorFormat.Rgb) ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Format(ColorFormat.Rgb) ? "Copied" : "Copy")
                 </button>
             </div>
             <div class="format-item">
                 <span class="format-label">RGBA</span>
                 <span class="format-value">@activeColor.Format(ColorFormat.Rgba)</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Rgba))'>
-                    @(copiedItem == activeColor.Format(ColorFormat.Rgba) ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Format(ColorFormat.Rgba) ? "Copied" : "Copy")
                 </button>
             </div>
             <div class="format-item">
                 <span class="format-label">HSL</span>
                 <span class="format-value">@activeColor.Format(ColorFormat.Hsl)</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Hsl))'>
-                    @(copiedItem == activeColor.Format(ColorFormat.Hsl) ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Format(ColorFormat.Hsl) ? "Copied" : "Copy")
                 </button>
             </div>
             <div class="format-item">
                 <span class="format-label">HSLA</span>
                 <span class="format-value">@activeColor.Format(ColorFormat.Hsla)</span>
                 <button class="btn-icon" @onclick='() => CopyAsync(activeColor.Format(ColorFormat.Hsla))'>
-                    @(copiedItem == activeColor.Format(ColorFormat.Hsla) ? "✓" : "Copy")
+                    @(copiedItem == activeColor.Format(ColorFormat.Hsla) ? "Copied" : "Copy")
                 </button>
             </div>
         </div>
@@ -124,7 +124,7 @@ else if (activeTab == "palettes")
                 <option value="@HarmonyType.SplitComplementary">Split-Complementary</option>
                 <option value="@HarmonyType.Monochromatic">Monochromatic</option>
             </select>
-            <button class="btn-icon" @onclick="RegeneratePalette" title="Regenerate unlocked colors">⟳ Shuffle</button>
+            <button class="btn-icon" @onclick="RegeneratePalette" title="Regenerate unlocked colors">Shuffle</button>
         </div>
 
         <div class="palette-swatches-strip">
@@ -133,7 +133,7 @@ else if (activeTab == "palettes")
                 <div class="palette-swatch-box" style="background-color: @item.Color.Hex;" @onclick="() => SelectHistoryColor(item.Color.Hex)">
                     <div class="palette-swatch-actions" @onclick:stopPropagation="true">
                         <button class="lock-btn @(item.IsLocked ? "locked" : "")" @onclick="() => ToggleLock(item)" title="@(item.IsLocked ? "Unlock" : "Lock")">
-                            @(item.IsLocked ? "🔒" : "🔓")
+                            @(item.IsLocked ? "Locked" : "Lock")
                         </button>
                     </div>
                     <span class="palette-swatch-hex">@item.Color.Hex</span>
@@ -160,8 +160,8 @@ else if (activeTab == "contrast")
                 </div>
             </div>
             <div class="contrast-swap-row">
-                <button class="btn-icon" @onclick="SwapContrastColors" title="Swap colors">⇅ Swap</button>
-                <button class="btn-icon" @onclick="UseActiveAsFg" title="Use active color as foreground">← Active</button>
+                <button class="btn-icon" @onclick="SwapContrastColors" title="Swap colors">Swap</button>
+                <button class="btn-icon" @onclick="UseActiveAsFg" title="Use active color as foreground">Use Active</button>
             </div>
             <div class="contrast-color-group">
                 <label class="contrast-label">Background</label>
@@ -265,9 +265,9 @@ else if (activeTab == "history")
                             <span class="history-hex">@item.Hex</span>
                             <div class="history-buttons" @onclick:stopPropagation="true">
                                 <button class="fav-btn @(item.IsFavorite ? "active" : "")" @onclick="() => ToggleFavAsync(item.Id)">
-                                    @(item.IsFavorite ? "★" : "☆")
+                                    @(item.IsFavorite ? "Unfavorite" : "Favorite")
                                 </button>
-                                <button class="del-btn" @onclick="() => RemoveHistoryItemAsync(item.Id)">✕</button>
+                                <button class="del-btn" @onclick="() => RemoveHistoryItemAsync(item.Id)">Delete</button>
                             </div>
                         </div>
                     </div>
