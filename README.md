@@ -2,9 +2,14 @@
 
 Chromapick is a Chrome Manifest V3 browser extension for working with colors directly from the browser. It is built with .NET 9, Blazor WebAssembly, C#, and TypeScript.
 
+<<<<<<< HEAD
 The extension runs locally inside Chrome as an unpacked extension. It does not require a backend server or database.
 
 ## Features
+=======
+## Build and release
+Run `npm install` once, then `npm run build` to publish the Blazor WebAssembly app, compile the TypeScript bridge, and create `dist-extension/`. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `dist-extension/`.
+>>>>>>> d4fb9f4be1e9c48dfe6f0ce823413141dcd3a0bb
 
 - Pick a color from the screen with the browser EyeDropper API
 - Convert colors between HEX, HEX8, RGB, RGBA, HSL, and HSLA
