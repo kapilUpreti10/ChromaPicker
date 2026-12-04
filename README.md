@@ -9,20 +9,8 @@ The extension runs locally inside Chrome as an unpacked extension. It does not r
 =======
 ## Build and release
 Run `npm install` once, then `npm run build` to publish the Blazor WebAssembly app, compile the TypeScript bridge, and create `dist-extension/`. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `dist-extension/`.
->>>>>>> d4fb9f4be1e9c48dfe6f0ce823413141dcd3a0bb
 
-- Pick a color from the screen with the browser EyeDropper API
-- Convert colors between HEX, HEX8, RGB, RGBA, HSL, and HSLA
-- Save color history locally and mark colors as favorites
-- Generate complementary, analogous, triadic, split-complementary, and monochromatic palettes
-- Lock palette colors while regenerating unlocked colors
-- Export palettes as CSS variables or JSON
-- Check WCAG contrast ratios for normal text, large text, and UI components
-- Generate linear CSS gradients with direction controls
-- Export gradients as CSS or JSON
-- Inspect commonly used colors on the active webpage
-- Copy color values and generated developer formats to the clipboard
-- Use localStorage fallback when Chrome storage is unavailable
+
 
 ## Technology stack
 
@@ -161,20 +149,6 @@ npm run build
 
 Then load `dist-extension` again. The packaging script converts the Blazor framework folder to a Chrome-safe `framework` folder.
 
-### The popup does not start
-
-1. Open `chrome://extensions`.
-2. Click **Reload** on Chromapick.
-3. Click **Errors** on the extension card.
-4. Confirm that `manifest.json`, `index.html`, `framework/`, and `bridge.js` exist directly inside `dist-extension/`.
-5. Re-run `npm run build` if any files are missing.
-
-### Webpage inspection returns no colors
 
 Use a normal webpage such as a public website. Chrome blocks script injection on restricted pages and extension pages.
 
-## Development status
-
-The project roadmap contains 12 completed phases covering setup, browser integration, color processing, palettes, contrast, gradients, webpage inspection, UI refinement, testing, and packaging.
-
-See [docs/CHECKLIST.md](docs/CHECKLIST.md) for phase details.
