@@ -78,18 +78,28 @@ async function bundle() {
     fs.copyFileSync(compiledBg, targetBg);
   }
 
-  // 6. Update index.html in dist-extension to load bridge.js before blazor.webassembly.js
+  const frameworkDir = path.join(DIST_DIR, '_framework');
+  const renamedFrameworkDir = path.join(DIST_DIR, 'framework');
+  if (fs.existsSync(frameworkDir)) {
+    if (fs.existsSync(renamedFrameworkDir)) {
+      fs.rmSync(renamedFrameworkDir, { recursive: true, force: true });
+    }
+    fs.renameSync(frameworkDir, renamedFrameworkDir);
+  }
+
+  const loaderPath = path.join(DIST_DIR, 'blazor-start.js');
+  fs.writeFileSync(loaderPath, "Blazor.start({ loadBootResource: (type, name, defaultUri) => defaultUri.replace('_framework/', 'framework/') });\n", 'utf8');
+
   const indexHtmlPath = path.join(DIST_DIR, 'index.html');
   if (fs.existsSync(indexHtmlPath)) {
     let htmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
-    if (!htmlContent.includes('bridge.js')) {
-      htmlContent = htmlContent.replace(
-        '<script src="_framework/blazor.webassembly.js"></script>',
-        '<script src="bridge.js"></script>\n    <script src="_framework/blazor.webassembly.js"></script>'
-      );
-      fs.writeFileSync(indexHtmlPath, htmlContent, 'utf8');
-      console.log('[Packaging] Injected bridge.js into index.html');
-    }
+    htmlContent = htmlContent.replaceAll('_framework/', 'framework/');
+    htmlContent = htmlContent.replace(
+      '<script src="framework/blazor.webassembly.js"></script>',
+      '<script type="module" src="bridge.js"></script>\n    <script src="framework/blazor.webassembly.js" autostart="false"></script>\n    <script src="blazor-start.js"></script>'
+    );
+    fs.writeFileSync(indexHtmlPath, htmlContent, 'utf8');
+    console.log('[Packaging] Prepared extension-safe Blazor framework paths');
   }
 
   console.log('[Packaging] Extension packaging completed successfully -> dist-extension/');

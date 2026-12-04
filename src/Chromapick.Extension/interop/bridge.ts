@@ -29,7 +29,7 @@ declare global {
 
 let activeAbortController: AbortController | null = null;
 
-export function initBridge(): void {
+function initBridge(): void {
   window.chromapickBridge = {
     async isEyeDropperSupported(): Promise<boolean> {
       return typeof window.EyeDropper === 'function';

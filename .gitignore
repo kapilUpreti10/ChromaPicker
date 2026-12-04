@@ -8,7 +8,7 @@ obj/
 node_modules/
 dist/
 dist-extension/
-
+docs/
 ## OS
 .DS_Store
 Thumbs.db
